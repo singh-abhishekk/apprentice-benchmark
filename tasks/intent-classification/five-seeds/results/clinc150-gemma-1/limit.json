@@ -1,0 +1,121 @@
+{
+  "spec": {
+    "dataset": "clinc150",
+    "base": "gemma",
+    "seed": 1,
+    "epochs": 2,
+    "model": "google/gemma-4-E4B-it",
+    "model_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+    "fixture": false,
+    "train_rows": null,
+    "test_rows": null,
+    "seal_sha256": "80edbad7c5f514adfb21a326a18be72e79dd4c41ef10e6fbece881bca46d3d93",
+    "script_sha256": "a74fa84dbf2b40cce2e5a13b594a7e5fd23f57fbeb823348a193fe59f24cd17d",
+    "device": "NVIDIA GeForce RTX 5090",
+    "cuda": "12.9",
+    "versions": {
+      "torch": "2.13.0+cu129",
+      "transformers": "5.13.0",
+      "peft": "0.21.2",
+      "tokenizers": "0.22.2",
+      "accelerate": "1.15.0",
+      "huggingface-hub": "1.33.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.4",
+      "pyarrow": "26.0.1",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "threadpoolctl": "3.7.0"
+    }
+  },
+  "stage_minutes": 0.00045761876657100705,
+  "splits": [
+    {
+      "target_risk": 0.05,
+      "delta": 0.05,
+      "seed": 42,
+      "explore_rows": 1500,
+      "calibrate": {
+        "theta": 0.881454348564148,
+        "risk_bound": 0.023341401978853694,
+        "empirical_selective_risk": 0.0125,
+        "coverage": 0.8,
+        "accepted": 1200,
+        "errors_accepted": 15,
+        "calibrate_rows": 1500,
+        "steps": 10
+      },
+      "evaluate": {
+        "evaluate_rows": 1500,
+        "accepted": 1210,
+        "acceptance_rate": 0.8066666666666666,
+        "acceptance_wilson95": [
+          0.7859085408346805,
+          0.8258580749656218
+        ],
+        "errors_accepted": 23,
+        "error_rate_accepted": 0.019008264462809916,
+        "error_rate_accepted_cp95_upper": 0.026823209764871046,
+        "error_rate_deferred": 0.4103448275862069
+      }
+    },
+    {
+      "target_risk": 0.05,
+      "delta": 0.05,
+      "seed": 7,
+      "explore_rows": 1500,
+      "calibrate": {
+        "theta": 0.8856398463249207,
+        "risk_bound": 0.02443036876586967,
+        "empirical_selective_risk": 0.013333333333333334,
+        "coverage": 0.8,
+        "accepted": 1200,
+        "errors_accepted": 16,
+        "calibrate_rows": 1500,
+        "steps": 10
+      },
+      "evaluate": {
+        "evaluate_rows": 1500,
+        "accepted": 1202,
+        "acceptance_rate": 0.8013333333333333,
+        "acceptance_wilson95": [
+          0.7803830796704805,
+          0.8207441167245992
+        ],
+        "errors_accepted": 18,
+        "error_rate_accepted": 0.014975041597337771,
+        "error_rate_accepted_cp95_upper": 0.02212575928036779,
+        "error_rate_deferred": 0.39932885906040266
+      }
+    },
+    {
+      "target_risk": 0.05,
+      "delta": 0.05,
+      "seed": 2026,
+      "explore_rows": 1500,
+      "calibrate": {
+        "theta": 0.6381021738052368,
+        "risk_bound": 0.04012003519450562,
+        "empirical_selective_risk": 0.02666666666666667,
+        "coverage": 0.9,
+        "accepted": 1350,
+        "errors_accepted": 36,
+        "calibrate_rows": 1500,
+        "steps": 10
+      },
+      "evaluate": {
+        "evaluate_rows": 1500,
+        "accepted": 1337,
+        "acceptance_rate": 0.8913333333333333,
+        "acceptance_wilson95": [
+          0.8745724529624612,
+          0.9060949458957506
+        ],
+        "errors_accepted": 48,
+        "error_rate_accepted": 0.03590127150336574,
+        "error_rate_accepted_cp95_upper": 0.04544069930265316,
+        "error_rate_deferred": 0.6012269938650306
+      }
+    }
+  ]
+}

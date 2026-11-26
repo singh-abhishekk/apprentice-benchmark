@@ -1,0 +1,9 @@
+{
+ "arm": "O55S",
+ "model": "claude-opus-5-5",
+ "rows": 3080,
+ "right": 2770,
+ "accuracy": 89.94,
+ "no_answer": 0,
+ "usd": 4.55
+}

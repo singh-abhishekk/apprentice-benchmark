@@ -1,0 +1,15 @@
+# The R580 guest gets the CUDA 12.9 wheel from PyTorch's official index.
+torch @ https://download-r2.pytorch.org/whl/cu129/torch-2.13.0%2Bcu129-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=df28741fcd89e3da7cce2d48cbe5299d6732d510ac20f5d422d0b85edf18c327 ; sys_platform == "linux"
+# Match the installed Mac CPU fixture environment.
+torch==2.15.0 ; sys_platform == "darwin"
+transformers==5.13.0
+peft==0.21.2
+tokenizers==0.22.2
+accelerate==1.15.0
+huggingface-hub==1.33.0
+safetensors==0.8.0
+numpy==2.5.4
+pyarrow==26.0.1
+scikit-learn==1.9.1
+scipy==1.18.1
+threadpoolctl==3.7.0

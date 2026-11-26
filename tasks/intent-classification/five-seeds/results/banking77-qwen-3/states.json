@@ -1,0 +1,37 @@
+{
+  "spec": {
+    "dataset": "banking77",
+    "base": "qwen",
+    "seed": 3,
+    "epochs": 2,
+    "model": "Qwen/Qwen3.5-4B",
+    "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "fixture": false,
+    "train_rows": null,
+    "test_rows": null,
+    "seal_sha256": "c4d1c5be66227e321e91671b4d3d492ffa40a0e0404b53d637077c48e2eb04c5",
+    "script_sha256": "a74fa84dbf2b40cce2e5a13b594a7e5fd23f57fbeb823348a193fe59f24cd17d",
+    "device": "NVIDIA GeForce RTX 5090",
+    "cuda": "12.9",
+    "versions": {
+      "torch": "2.13.0+cu129",
+      "transformers": "5.13.0",
+      "peft": "0.21.2",
+      "tokenizers": "0.22.2",
+      "accelerate": "1.15.0",
+      "huggingface-hub": "1.33.0",
+      "safetensors": "0.8.0",
+      "numpy": "2.5.4",
+      "pyarrow": "26.0.1",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "threadpoolctl": "3.7.0"
+    }
+  },
+  "stage_minutes": 0.8448843031833652,
+  "layer": 32,
+  "position": "prompt_last_pre_norm",
+  "artifacts": {
+    "features.npz": "de7cb0eda0bcc8127f658fd7de436701d7ed3c2d38c985baf20e868d8fd6d752"
+  }
+}

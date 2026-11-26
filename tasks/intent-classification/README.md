@@ -6,6 +6,10 @@ repo: not only "does a fine-tuned small model match the frontier", but "can the 
 decide, per request, whether to answer or hand the request to the frontier, with a proven
 ceiling on the error among the answers it keeps".
 
+**Checked again in November 2026:** five seeds, a second base model, 20,000 audits of the 5%
+limit and our own frontier runs are in [five-seeds/](five-seeds/README.md). Supported by a
+[CloudRift](https://cloudrift.ai/) AI Builder Grant.
+
 ## Results
 
 ![Exact-match accuracy on the full public test splits, Apprentice's recorded runs beside published numbers](../../assets/intent-classification-accuracy.svg)
