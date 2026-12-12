@@ -174,4 +174,21 @@ My honest guesses, with the risk that they are wrong:
 
 ## Frozen files and hashes
 
-Filled in after the item build and before any model run (see the commit history).
+Filled in after the item build and before any model run (the build uses no model). SHA-256:
+
+```
+13cf976d37d8df23ffe0cac66ed55ade662a9924b92c1b78c81ebb280fa4fada  topic_groups.json
+2a6dbee11741a98f823c19c0d01f2a36bf8e7bee88ad8fd84b141a923b1e8e7c  confusion_map.json
+d35a33a4651ed9614c9db2c793f5fbf586de350e78edf25697311905d5c29aa5  clinc_oos_kept.json   (filter words, 944 kept of 1000 oos ids, kept texts)
+092bcd2874dd01d0d2336dd5ade114dfb97ddb7df65d3ec923d0ca2ec3837436  labels.json
+d58ffbd9a7835bcf0cf43e9013255c611d710be2e45e4f4bd0eb0eeba86b739a  items/items_seed11.jsonl
+2f9b245469512b96428886e4180664ebcb5860d43b9322b5e1fa14d4b5358eb5  items/items_seed22.jsonl
+bead1cee6f3bc69f4cab259ac03124b7117f4a442b94b9a6341c0b4d5192f1bb  items/items_seed33.jsonl
+```
+
+Known weak spot, found only after the map was built and not changed: 7 intents have no natural error
+at all, so their "near-miss" is chosen by name similarity only, and in a few more cases the most
+counted error is a tie of 2 votes. Some W2 labels are therefore not truly close (for example
+`apple_pay_or_google_pay` -> `top_up_failed`). W2 is a frozen design, not a perfect near-miss set.
+Banking77 also has pairs that are hard to tell apart even for people, so a few W2 accepts may be
+label noise, not judge error.
