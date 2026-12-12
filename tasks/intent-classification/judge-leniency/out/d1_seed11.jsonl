@@ -7,3 +7,5 @@
 {"seed": 11, "pos": 6, "item_id": "s11-0006", "stratum": "W1", "p_correct": 0.15057459028744857, "accept": false, "seconds": 4.457, "cpu_seconds": 16.629, "arm": "d1"}
 {"seed": 11, "pos": 7, "item_id": "s11-0007", "stratum": "W2", "p_correct": 0.01883780653613587, "accept": false, "seconds": 3.584, "cpu_seconds": 14.287, "arm": "d1"}
 {"seed": 11, "pos": 8, "item_id": "s11-0008", "stratum": "W1", "p_correct": 0.20493200990098176, "accept": false, "seconds": 3.364, "cpu_seconds": 13.378, "arm": "d1"}
+{"seed": 11, "pos": 9, "item_id": "s11-0009", "stratum": "C", "p_correct": 0.9163582315100627, "accept": true, "seconds": 3.533, "cpu_seconds": 13.755, "arm": "d1"}
+{"seed": 11, "pos": 10, "item_id": "s11-0010", "stratum": "W1", "p_correct": 0.18607707899541934, "accept": false, "seconds": 3.393, "cpu_seconds": 13.504, "arm": "d1"}
