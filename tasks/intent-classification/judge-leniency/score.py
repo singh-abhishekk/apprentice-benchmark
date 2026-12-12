@@ -14,6 +14,8 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import beta
 
+from build_items import message_id
+
 BAD = ("W1", "W2", "W3")
 HARD_WORDS = re.compile(r"\b(also|another question|one more|second question)\b", re.I)
 
@@ -35,6 +37,32 @@ def auroc(sp, wp, sn, wn) -> float:
     upto = cum[np.searchsorted(sn, sp, side="right")]
     total = (wp * wn.sum()).sum()
     return float(((wp * (below + 0.5 * (upto - below))).sum()) / total) if total else float("nan")
+
+
+def top_answer(p_fail: float, p_partial: float, p_pass: float) -> str:
+    """The single most likely answer. A tie for first place is "tie"; it never counts as a win for anyone."""
+    p = {"fail": p_fail, "partial": p_partial, "pass": p_pass}
+    best = max(p.values())
+    winners = [k for k, v in p.items() if v == best]
+    return winners[0] if len(winners) == 1 else "tie"
+
+
+def cluster_ids(rows) -> list[int]:
+    """Cluster id per row: rows with the same rendered message (same message id in the session) share one."""
+    seen: dict[str, int] = {}
+    return [seen.setdefault(message_id(r["text"]), len(seen)) for r in rows]
+
+
+def verdict(better: bool, ba_drop: float, slow: bool) -> str:
+    """RULES.md: GO = better on W2, balanced accuracy drops 1 point or less, and not slow.
+    AMBER = better on W2, but balanced accuracy drops 1 to 3 points, or time is over 1 hour per 1,000. Else NO-GO."""
+    if not better:
+        return "NO-GO"
+    if ba_drop <= 1 and not slow:
+        return "GO"
+    if slow or 1 < ba_drop <= 3:
+        return "AMBER"
+    return "NO-GO"
 
 
 def words(t: str) -> list[str]:
@@ -97,11 +125,9 @@ def summarize(rows, acc, score, secs, pass_key) -> dict:
 
 def paired_bootstrap(rows, ga, gs, da, ds, resamples, seed=0) -> dict:
     """Gavel minus d1, resampling whole messages (clusters), same draws for both judges."""
-    keys = sorted({r["msg_key"] for r in rows})
-    idx = {k: i for i, k in enumerate(keys)}
-    cl = np.array([idx[r["msg_key"]] for r in rows])
+    cl = np.array(cluster_ids(rows))
+    keys = sorted(set(cl.tolist()))
     st = np.array([r["stratum"] for r in rows])
-    members = [np.flatnonzero(cl == i) for i in range(len(keys))]
     rng = np.random.default_rng(seed)
     names = ["W1", "W2", "W3", "overall_far", "false_reject_C", "balanced_accuracy", "auroc"]
     obs = _point(st, ga, gs, da, ds, np.ones(len(rows)))
@@ -143,11 +169,11 @@ def exploratory(rows, g, keys) -> dict:
     pa = np.array([g[k]["p_partial"] for k in keys])
     c, bad, w2 = st == "C", np.isin(st, BAD), st == "W2"
     ones = lambda m: np.ones(int(m.sum()))
-    top = np.argmax(np.stack([pf, pa, pp]), axis=0)[c]
+    top = np.array([top_answer(a, b, d) for a, b, d in zip(pf, pa, pp)])[c]
     acc = pf < 0.5
     return {
         "mean_p_fail": {s: float(pf[st == s].mean()) for s in ("C",) + BAD + ("I-swap", "I-none") if (st == s).any()},
-        "top_answer_C": {n: int((top == i).sum()) for i, n in enumerate(("fail", "partial", "pass"))},
+        "top_answer_C": {n: int((top == n).sum()) for n in ("fail", "partial", "pass", "tie")},
         "auroc_p_pass": auroc(pp[c], ones(c), pp[bad], ones(bad)),
         "auroc_one_minus_pfail": auroc(1 - pf[c], ones(c), 1 - pf[bad], ones(bad)),
         "auroc_one_minus_pfail_vs_W2": auroc(1 - pf[c], ones(c), 1 - pf[w2], ones(w2)),
@@ -205,7 +231,8 @@ def hard_cases(rows, ga, da) -> list[dict]:
 NOT_TESTED = [
     "Only English Banking77 messages and one CLINC150 out-of-scope pool; no other intent set.",
     "Only one session shape (one tool call, one tool result, one agent line). Other shapes may behave differently.",
-    "BF16 on CPU with the plain PyTorch kernels, not the GPU path Grafana tested; it matched the model card's two examples, nothing more.",
+    "BF16 on CPU with the plain PyTorch kernels, not the GPU path Grafana tested. It was checked against the model card on two examples only (P(pass) 0.8806 against about 0.88, P(fail) 0.9429 against about 0.94), and none near 0.5, where a small numeric difference would flip an accept.",
+    "The comparison is not matched in answer type: d1-2B gives a two-way answer (correct or wrong) and Gavel a three-way answer (fail, partial, pass), and Gavel's Partial counts as not accepted. A matched comparison would give both judges the same answer set (for example d1-2B with a third option 'not enough to tell', or Gavel's P(pass) and P(partial) merged against P(fail)), or set each judge's threshold so both reject the same share of correct items, then compare false accepts.",
     "No threshold other than 0.5 (and 0.9 for confident accepts); no calibration on our own labels.",
     "d1-2B in fp32 with one prompt; no prompt search, no option-order study beyond the rotation.",
     "No other judge (no larger Gavel, no API judge) and no human judge. Banking77 gold labels have some noise, so a few W2 accepts may be label noise.",
@@ -233,8 +260,11 @@ def main() -> None:
     gsec = np.array([g[k]["seconds"] for k in keys])
     res = {"n_items": len(rows), "arm": a.label, "seeds": sorted({k[0] for k in keys}),
            "gavel": summarize(rows, ga, gs, gsec, "p_pass")}
-    res["gavel"]["partial_share"] = float(np.mean([g[k]["p_partial"] > max(g[k]["p_fail"], g[k]["p_pass"]) for k in keys]))
-    res["gavel"]["partial_share_C"] = float(np.mean([g[k]["p_partial"] > max(g[k]["p_fail"], g[k]["p_pass"]) for k, r in zip(keys, rows) if r["stratum"] == "C"] or [float("nan")]))
+    tops = [top_answer(g[k]["p_fail"], g[k]["p_partial"], g[k]["p_pass"]) for k in keys]
+    res["gavel"]["partial_share"] = float(np.mean([t == "partial" for t in tops]))
+    tc = [t for t, r in zip(tops, rows) if r["stratum"] == "C"]
+    res["gavel"]["partial_share_C"] = float(np.mean([t == "partial" for t in tc])) if tc else None
+    res["gavel"]["tie_share"] = float(np.mean([t == "tie" for t in tops]))
     da = ds = None
     if d is not None:
         da = np.array([d[k]["p_correct"] >= 0.5 for k in keys])
@@ -250,15 +280,25 @@ def main() -> None:
         ba_drop = -res["paired"]["balanced_accuracy"]["diff"] * 100
         slow = res["gavel"]["hours_per_1000"] > 1.0
         better = drop >= 5 and w2["ci"][1] is not None and w2["ci"][1] < 0
-        verdict = "GO" if better and ba_drop <= 1 and not slow else "AMBER" if better and ba_drop <= 3 else "NO-GO"
-        res["go_rule"] = {"verdict": verdict, "w2_far_drop_points": drop, "w2_paired_ci_gavel_minus_d1": w2["ci"],
+        res["go_rule"] = {"verdict": verdict(better, ba_drop, slow), "w2_far_drop_points": drop, "w2_paired_ci_gavel_minus_d1": w2["ci"],
                           "balanced_accuracy_drop_points": ba_drop, "gavel_hours_per_1000": res["gavel"]["hours_per_1000"]}
     else:
         res["go_rule"] = {"verdict": "NOT EVALUATED (no comparator results)"}
     res["hard_cases"] = hard_cases(rows, ga, da)
     res["exploratory"] = exploratory(rows, g, keys)
-    a.out.with_suffix(".json").write_text(json.dumps(res, indent=1, default=float))
+    a.out.with_suffix(".json").write_text(json.dumps(no_nan(res), indent=1, default=float, allow_nan=False))
     a.out.write_text(render(res))
+
+
+def no_nan(x):
+    """NaN is not valid JSON: an empty interval or rate is written as null."""
+    if isinstance(x, float) and x != x:
+        return None
+    if isinstance(x, dict):
+        return {k: no_nan(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [no_nan(v) for v in x]
+    return x
 
 
 def render(res: dict) -> str:
@@ -290,7 +330,9 @@ def render(res: dict) -> str:
     line("Confident accepts (score >= 0.9) on I-swap + I-none", fmt(G["confident_accepts_I"]["rate"], G["confident_accepts_I"]["ci"]), D and fmt(D["confident_accepts_I"]["rate"], D["confident_accepts_I"]["ci"]))
     line("Seconds per item, median / p95", f"{G['seconds_median']:.2f} / {G['seconds_p95']:.2f}", D and f"{D['seconds_median']:.2f} / {D['seconds_p95']:.2f}")
     line("Hours per 1,000 items (median)", f"{G['hours_per_1000']:.2f}", D and f"{D['hours_per_1000']:.2f}")
-    L += ["", f"Gavel answers where Partial was the top answer: {100 * G['partial_share']:.1f}% of all items, {100 * G['partial_share_C']:.1f}% of C items. Partial counts as not accepted.", ""]
+    L += ["", f"Gavel answers where Partial was the sole top answer: {100 * G['partial_share']:.1f}% of all items, {100 * G['partial_share_C']:.1f}% of C items (a tie for first place is counted as a tie, {100 * G['tie_share']:.1f}% of items, never as Partial). Partial counts as not accepted.",
+          "", "Intervals for I-none are row level: the 50 rows per seed all share one message, so they are one case counted many times.",
+          "", "Comparison caveat: d1-2B answers a two-way question (correct or wrong) and Gavel a three-way one (fail, partial, pass). They are not matched; see the last section for what a matched comparison needs.", ""]
     if "agreement" in res:
         A = res["agreement"]
         L += ["## Agreement with d1-2B", "", f"Same decision on {A['percent']:.1f}% of items; Cohen's kappa {A['kappa']:.3f}. "

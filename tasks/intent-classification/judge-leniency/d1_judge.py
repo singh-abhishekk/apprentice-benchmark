@@ -12,6 +12,8 @@ import resource
 import time
 from pathlib import Path
 
+# Note: this is a two-way answer (correct or wrong). Gavel gives a three-way answer (fail, partial, pass).
+# They are not matched; score.py and result.md say so. A matched comparison needs the same answer set for both.
 CORRECT = "The proposed label is the correct intent."
 WRONG = "The proposed label is not the correct intent."
 

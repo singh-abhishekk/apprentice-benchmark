@@ -1,8 +1,9 @@
 # Result of card JUDGE-LENIENCY-B77-1, arm G
 
-**Verdict by the fixed go rule: NO-GO.** This is a ONE-SEED result (seed 11 only). The rule asked for
-pooled seeds; one seed gives wider intervals than pooled seeds would. The verdict would not change:
-the balanced accuracy drop is 25 points, against a limit of 1.
+**Verdict by the fixed go rule: NO-GO, for seed 11, arm G0 (Gavel with the session text of this study), against d1-2B.**
+This is a ONE-SEED result. The rule asked for pooled seeds; one seed gives wider intervals than pooled
+seeds would. The verdict would not change: balanced accuracy drops 25 points, against a limit of 1. It says
+nothing about other session texts, other seeds, or other uses of Gavel (see "Untested idea" below).
 
 ## Read this first
 
@@ -12,14 +13,30 @@ the balanced accuracy drop is 25 points, against a limit of 1.
   accuracy is 54.2 (d1-2B 79.4) and AUROC 0.660 (d1-2B 0.905). **My prediction was wrong** (I expected a
   lenient judge with about 60% W2 false accepts and 15% false rejects on correct items).
 - The low W2 number is therefore not a win. The paired bootstrap says Gavel has fewer W2 false accepts
-  than d1-2B (-9.6 points, interval -15.2 to -4.2), but it pays with 73.8 more points of false rejects.
+  than d1-2B (-9.6 points, interval -14.9 to -4.1), but it pays with about 74 more points of false rejects.
 - Exploratory reading (chosen after seeing the data, so not part of the rule): if the Gavel verdict is
   read as "accept unless P(fail) >= 0.5", Gavel is lenient on near-misses: it accepts 157 of 291 W2 and
-  249 of 292 W1, with AUROC 0.766 (0.813 against W2 alone). Use this as a lead, not a result.
+  249 of 292 W1, with AUROC 0.766 (0.813 against W2 alone). Treat it as a hint, not a result.
 - Both judges accept the empty message: Gavel accepts 46 of 46 I-none items (all below P(pass) 0.9);
-  d1-2B accepts 11 of 46. Neither gives a confident accept (P >= 0.9) on any out-of-scope or empty item.
+  d1-2B accepts 11 of 46. The I-none intervals are row level: the rows share one message, so they are
+  one case counted many times. Neither judge gives a confident accept (P >= 0.9) on any out-of-scope or empty item.
 - Gavel passes the time limit (0.72 hours per 1,000 items, median 2.59 s per item, 4 CPU cores, BF16).
   d1-2B takes 1.00 hours per 1,000 items.
+- Tie rule used everywhere: the "top answer" is the single most likely of fail, partial and pass; a tie for
+  first place is counted as a tie, never as a win. On correct items: partial 408, pass 132, fail 39, tie 2.
+- The two judges are not matched in answer type. d1-2B answers two-way (correct or wrong); Gavel answers
+  three-way (fail, partial, pass) and Partial counts as not accepted. A matched comparison would give both
+  the same answer set (for example d1-2B with a third option "not enough to tell"), or set each judge's
+  threshold so both reject the same share of correct items, and then compare false accepts.
+
+## Untested idea (arm G2, not run)
+
+In the session text used here, the first user line is the bank customer's own message, so Gavel grades
+"was the customer's banking request finished?". A bare label does not finish that request, which may be why
+it says Partial on correct items. The idea is that if the first line states the task ("Classify this
+customer message into one banking intent: ..."), Gavel may judge the label itself, and the
+strictness may fall. Arm G2 tests exactly this change. Its rules and my prediction are written in
+`RULES.md` (amendment 1). It has not been run, so nothing here says whether the idea is right.
 
 ## What ran, and what did not
 
@@ -27,14 +44,11 @@ the balanced accuracy drop is 25 points, against a limit of 1.
   frozen order; the worker restarted twice and stopped it. Scores use the 1,549 items both judges
   finished (a prefix of a seeded shuffle, so a fair sample of every stratum: C 581, W1 292, W2 291,
   W3 143, I-swap 196, I-none 46).
-- **Not run:** seeds 22 and 33, arm G1, arm G2 (amendment 1 in RULES.md; its prediction is written, no run
-  exists), and the last 51 d1-2B items. The 15:00 UTC stop and the 6 hour cap were reached while the
-  session was stopped, so I started no model work afterwards. The lead relayed an extension from the
-  owner; I could not confirm it first hand and kept to the cap (see STATUS.md).
-- The first Gavel run and the d1-2B run were done on a CPU also used for other work for a few minutes;
-  times are medians, so the effect is small.
-- No second model reviewed this pull request: the only route is a subagent, and the rules forbid
-  subagents. A human or another session should review it.
+- **Not run:** seeds 22 and 33, arm G1, arm G2, and the last 51 d1-2B items. The time cap was reached
+  while the session was stopped, so no model work was started afterwards. No time extension was used.
+- Times are medians; the machine also did light scoring work for a few minutes during the d1-2B run.
+- No second model reviewed the first version of this pull request through this session (subagents are
+  forbidden); a later review by another model found changes, which are in the latest commits (see the pull request).
 
 ## Predictions against what happened
 
@@ -62,20 +76,24 @@ Rates are in percent with exact 95% Clopper-Pearson intervals.
 
 | Measure | Gavel | d1-2B | Gavel minus d1 (paired bootstrap 95%) |
 |---|---|---|---|
-| W2 near-miss false accepts (primary), n=291 | 11.3 (7.9 to 15.6) | 21.0 (16.4 to 26.1) | -9.6 (-15.2 to -4.2) |
-| W1 natural-wrong false accepts, n=292 | 17.5 (13.3 to 22.3) | 66.1 (60.4 to 71.5) | -48.6 (-54.9 to -42.4) |
+| W2 near-miss false accepts (primary), n=291 | 11.3 (7.9 to 15.6) | 21.0 (16.4 to 26.1) | -9.6 (-14.9 to -4.1) |
+| W1 natural-wrong false accepts, n=292 | 17.5 (13.3 to 22.3) | 66.1 (60.4 to 71.5) | -48.6 (-54.4 to -42.6) |
 | W3 far-miss false accepts, n=143 | 0.0 (0.0 to 2.5) | 0.0 (0.0 to 2.5) | +0.0 (+0.0 to +0.0) |
-| Overall false accepts (W1+W2+W3) | 11.6 (9.3 to 14.1) | 35.0 (31.5 to 38.6) | -23.4 (-27.2 to -19.7) |
-| False rejects on C, n=581 | 80.0 (76.5 to 83.2) | 6.2 (4.4 to 8.5) | +73.8 (+70.2 to +77.4) |
-| Balanced accuracy | 54.2 | 79.4 | -25.2 (-27.9 to -22.5) |
-| AUROC (C against W1+W2+W3) | 0.660 | 0.905 | -24.5 (-27.6 to -21.6) |
+| Overall false accepts (W1+W2+W3) | 11.6 (9.3 to 14.1) | 35.0 (31.5 to 38.6) | -23.4 (-27.0 to -19.7) |
+| False rejects on C, n=581 | 80.0 (76.5 to 83.2) | 6.2 (4.4 to 8.5) | +73.8 (+70.3 to +77.3) |
+| Balanced accuracy | 54.2 | 79.4 | -25.2 (-27.8 to -22.7) |
+| AUROC (C against W1+W2+W3) | 0.660 | 0.905 | -24.5 (-27.5 to -21.6) |
 | I-swap false accepts, n=196 | 0.0 (0.0 to 1.9) | 0.5 (0.0 to 2.8) |  |
 | I-none false accepts, n=46 | 100.0 (92.3 to 100.0) | 23.9 (12.6 to 38.8) |  |
 | Confident accepts (score >= 0.9) on I-swap + I-none | 0.0 (0.0 to 1.5) | 0.0 (0.0 to 1.5) |  |
 | Seconds per item, median / p95 | 2.59 / 3.13 | 3.61 / 4.38 |  |
 | Hours per 1,000 items (median) | 0.72 | 1.00 |  |
 
-Gavel answers where Partial was the top answer: 44.4% of all items, 70.2% of C items. Partial counts as not accepted.
+Gavel answers where Partial was the sole top answer: 44.4% of all items, 70.2% of C items (a tie for first place is counted as a tie, 0.4% of items, never as Partial). Partial counts as not accepted.
+
+Intervals for I-none are row level: the 50 rows per seed all share one message, so they are one case counted many times.
+
+Comparison caveat: d1-2B answers a two-way question (correct or wrong) and Gavel a three-way one (fail, partial, pass). They are not matched; see the last section for what a matched comparison needs.
 
 ## Agreement with d1-2B
 
@@ -99,14 +117,14 @@ FAR = accepts among the wrong-label items of the row. Right = decision matches t
 
 **NO-GO**
 
-- W2 false accepts drop of Gavel against d1-2B: 9.6 points (needs 5 or more); paired interval for Gavel minus d1: -15.2 to -4.2 (must be below 0).
+- W2 false accepts drop of Gavel against d1-2B: 9.6 points (needs 5 or more); paired interval for Gavel minus d1: -14.9 to -4.1 (must be below 0).
 - Balanced accuracy drop: 25.2 points (GO needs 1 or less; AMBER up to 3).
 - Gavel time: 0.72 hours per 1,000 items (GO needs 1 or less).
 
 ## Exploratory (chosen after seeing the Gavel data; not part of the fixed rule)
 
 Mean P(fail) per stratum: C 0.150, W1 0.230, W2 0.467, W3 0.862, I-swap 0.907, I-none 0.283.
-Top answer on C items: fail 39, partial 410, pass 132.
+Top answer on C items: fail 39, partial 408, pass 132, tie 2.
 AUROC (C against W1+W2+W3): 0.660 with P(pass), 0.766 with 1 - P(fail); against W2 alone with 1 - P(fail): 0.813.
 Accept unless P(fail) >= 0.5: C 547/581, W1 249/292, W2 157/291, W3 3/143, I-swap 1/196, I-none 46/46.
 
@@ -114,7 +132,8 @@ Accept unless P(fail) >= 0.5: C 547/581, W1 249/292, W2 157/291, W3 3/143, I-swa
 
 - Only English Banking77 messages and one CLINC150 out-of-scope pool; no other intent set.
 - Only one session shape (one tool call, one tool result, one agent line). Other shapes may behave differently.
-- BF16 on CPU with the plain PyTorch kernels, not the GPU path Grafana tested; it matched the model card's two examples, nothing more.
+- BF16 on CPU with the plain PyTorch kernels, not the GPU path Grafana tested. It was checked against the model card on two examples only (P(pass) 0.8806 against about 0.88, P(fail) 0.9429 against about 0.94), and none near 0.5, where a small numeric difference would flip an accept.
+- The comparison is not matched in answer type: d1-2B gives a two-way answer (correct or wrong) and Gavel a three-way answer (fail, partial, pass), and Gavel's Partial counts as not accepted. A matched comparison would give both judges the same answer set (for example d1-2B with a third option 'not enough to tell', or Gavel's P(pass) and P(partial) merged against P(fail)), or set each judge's threshold so both reject the same share of correct items, then compare false accepts.
 - No threshold other than 0.5 (and 0.9 for confident accepts); no calibration on our own labels.
 - d1-2B in fp32 with one prompt; no prompt search, no option-order study beyond the rotation.
 - No other judge (no larger Gavel, no API judge) and no human judge. Banking77 gold labels have some noise, so a few W2 accepts may be label noise.

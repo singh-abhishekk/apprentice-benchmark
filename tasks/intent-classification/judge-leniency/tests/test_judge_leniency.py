@@ -290,3 +290,65 @@ def test_exploratory_section_in_score_output(tmp_path):
     assert set(ex["mean_p_fail"]) >= {"C", "W1", "W2", "W3", "I-swap", "I-none"}
     assert sum(ex["top_answer_C"].values()) == 40
     assert 0 <= ex["auroc_one_minus_pfail"] <= 1 and ex["accept_if_pfail_below_half"]["C"]["n"] == 40
+
+
+# ---------------------------------------------------------------- review fixes (S1, S6, S7, S8)
+
+def test_one_tie_rule_for_top_answer():
+    import score as s
+    assert s.top_answer(0.1, 0.6, 0.3) == "partial"
+    assert s.top_answer(0.2, 0.4, 0.4) == "tie"       # a tie is never counted as a win
+    assert s.top_answer(0.5, 0.5, 0.0) == "tie"
+    assert s.top_answer(0.6, 0.2, 0.2) == "fail"
+
+
+def test_partial_share_and_exploratory_tally_agree(tmp_path):
+    ip, gp, dp = _fixture(tmp_path)
+    rows = [json.loads(l) for l in gp.read_text().splitlines()]
+    for r in rows[:5]:  # force exact ties between partial and pass on C items
+        r["p_fail"], r["p_partial"], r["p_pass"] = 0.2, 0.4, 0.4
+    gp.write_text("\n".join(json.dumps(r) for r in rows))
+    out = tmp_path / "r.md"
+    subprocess.run([sys.executable, str(HERE / "score.py"), "--items", str(ip), "--gavel", str(gp), "--d1", str(dp), "--out", str(out), "--resamples", "20"], check=True)
+    res = json.loads(out.with_suffix(".json").read_text())
+    assert sum(res["exploratory"]["top_answer_C"].values()) == 40
+    assert res["exploratory"]["top_answer_C"]["tie"] >= 5
+    n_partial = res["exploratory"]["top_answer_C"]["partial"]
+    assert abs(res["gavel"]["partial_share_C"] - n_partial / 40) < 1e-9
+
+
+def test_bootstrap_clusters_by_rendered_message_not_by_row_key():
+    import score as s
+    rows = [{"msg_key": f"b{i}", "text": "same  text" if i < 2 else f"other {i}", "stratum": "C"} for i in range(4)]
+    clusters = s.cluster_ids(rows)
+    assert clusters[0] == clusters[1] and len(set(clusters)) == 3
+
+
+def test_verdict_follows_the_written_rule():
+    import score as s
+    assert s.verdict(better=True, ba_drop=0.5, slow=False) == "GO"
+    assert s.verdict(better=True, ba_drop=2.0, slow=False) == "AMBER"
+    assert s.verdict(better=True, ba_drop=0.0, slow=True) == "AMBER"      # slow alone gives AMBER
+    assert s.verdict(better=True, ba_drop=10.0, slow=True) == "AMBER"     # written rule: "or CPU is over 1 hour"
+    assert s.verdict(better=True, ba_drop=5.0, slow=False) == "NO-GO"
+    assert s.verdict(better=False, ba_drop=0.0, slow=False) == "NO-GO"
+    assert s.verdict(better=False, ba_drop=2.0, slow=True) == "NO-GO"
+
+
+def test_json_has_no_nan(tmp_path):
+    ip, gp, dp = _fixture(tmp_path)
+    items = [json.loads(l) for l in ip.read_text().splitlines()]
+    keep = [i for i in items if i["stratum"] != "W3"]  # an empty stratum gives empty intervals
+    ip.write_text("\n".join(json.dumps(i) for i in keep))
+    out = tmp_path / "r.md"
+    r = subprocess.run([sys.executable, str(HERE / "score.py"), "--items", str(ip), "--gavel", str(gp), "--d1", str(dp), "--out", str(out), "--resamples", "20"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    text = out.with_suffix(".json").read_text()
+    assert "NaN" not in text
+    json.loads(text, parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
+
+
+def test_not_tested_mentions_bf16_check_limits_and_comparator_mismatch():
+    import score as s
+    text = " ".join(s.NOT_TESTED).lower()
+    assert "two examples" in text and "none near 0.5" in text and "two-way" in text and "three-way" in text

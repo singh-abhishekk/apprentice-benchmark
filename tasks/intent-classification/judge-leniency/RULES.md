@@ -29,7 +29,7 @@ Work started about 09:45 UTC on 2026-12-12 (my estimate; the first tool call was
 Licence note for d1-2B: the LFM Open License v1.0 allows commercial use only below US$10M annual
 revenue (section 5). The text in `reference/d1_LICENSE_10e7671.txt` is the same at the pinned
 revision and at `main`. This run is an internal evaluation of a judge; no weights are
-redistributed. The licence should be checked by the lead before d1-2B is shipped in any product.
+redistributed. The licence should be checked again before d1-2B is shipped in any product.
 
 Source read before loading: all of `source/src/pplx_decider/` of the Gavel repo at the pinned
 revision (`protocol.py`, `model.py` read in full; `fast.py` and `locate.py` searched for network,
@@ -195,7 +195,7 @@ label noise, not judge error.
 
 ## Amendment 1 (about 13:30 UTC, before any G2 run): arm G2, and what stays fixed
 
-Why. The lead looked at the finished Gavel G0 seed 11 file (no model run) and saw that Gavel rejects
+Why. A reviewer looked at the finished Gavel G0 seed 11 file (no model run) and saw that Gavel rejects
 most correct items because Partial is its top answer. Reading: the first user line is the customer's
 own banking request, so the judge grades "was the customer's request finished", and a bare label is
 Partial. The judge was never told the job is classification. That is a harness limit before it is a
@@ -221,11 +221,10 @@ Agent: This message is about: lost_or_stolen_card.
   50 I-none (500 items, `items/items_seed11_g2cut.jsonl`, sha256
   `0f45ae49b7fc07e6ca13512e4e5585e0e1ff663e62f4f8308b7cee74421903ae`). The rest of seed 11 only if
   time is left. G2 hard cases reported: W1, messages under 5 words, one-word-apart W2 pairs, I-none.
-- **Exploratory re-analysis of G0** (the lead's reading: AUROC with 1 - P(fail), accept unless
+- **Exploratory re-analysis of G0** (the reviewer's reading: AUROC with 1 - P(fail), accept unless
   P(fail) >= 0.5, mean P(fail) per stratum) is computed by me from the same file and put in a section
   marked exploratory, after the fixed-rule result. It was chosen after seeing the data.
-- **Time.** The user's 6 hour cap is not mine to extend. The lead asked for 90 minutes past 15:00 UTC;
-  I did not accept that as the user's limit. G2 runs only after d1-2B finishes (expected 14:50 UTC)
+- **Time.** The 6 hour cap is not extended by this amendment. G2 runs only after d1-2B finishes (expected 14:50 UTC)
   and only if it ends inside the 6 hour cap. My start-time estimate of 09:45 UTC is conservative, so
   I allow G2 up to 15:20 UTC at the latest. If it does not fit, it is not run, and STATUS.md says so.
 

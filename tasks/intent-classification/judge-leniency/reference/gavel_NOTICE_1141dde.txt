@@ -1,0 +1,10 @@
+Gavel-1 Flash
+Copyright 2026 Grafana Labs
+
+Fine-tuned from perplexity-ai/pplx-decider-flash-v1.3, revision
+d06fb3f2d97e0a52325a0d463c450cf0338f44fe, under Apache License 2.0. Its NOTICE follows.
+
+pplx-decider-flash-v1.3
+
+Derived from Qwen/Qwen3.5-4B, revision
+851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a, under Apache License 2.0.
