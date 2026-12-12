@@ -40,3 +40,16 @@ The tasks, the split, the prompt, the metric, the seeds, the reflection rule and
 - 60 held-out rows (30 for JSON): a difference of a few points is inside the noise of the set.
 - An earlier internal note reports three receipts that may appear on both sides of the receipt split. That is audited
   before the receipt rows are published. If it is true, the receipt task is rebuilt and every comparator re-run.
+
+## Amendment 1 (12 Dec 2026, after the 5-row smoke, before any full run)
+
+The smoke scored `gpt-6-luna` at 35.0 and `claude-haiku-5-5` at 81.7 on the same 5 rows. Reading three answers showed
+why: `gpt-6-luna` ends its answer field with `[[ ## completed ##]]`, the library's own end marker written without its
+last space, so the library leaves it inside the field and the row scores 0 as invalid JSON. One of the three answers
+was exactly right and scored 0. That is the harness, not the model.
+
+Change, for every model alike: both metrics remove a trailing completion marker from the answer field before they
+score it (`answer_text` in `gepa_optimize.py`). Nothing else changes. The old rows are not affected in direction: a
+model that never wrote the marker scores the same.
+
+The smoke files of both models from before this change are kept in `rerun-results/` with the suffix `_before_amendment`.

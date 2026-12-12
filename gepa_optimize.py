@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import random
 
 import dspy
@@ -31,6 +32,18 @@ def load_dataset(path: str, input_col: str, output_col: str) -> list[dspy.Exampl
     return examples
 
 
+_MARKER = re.compile(r"\s*\[\[\s*##\s*completed\s*##\s*\]\]\s*$")
+
+
+def answer_text(prediction) -> str:
+    """The answer field without a trailing DSPy completion marker.
+
+    Some models close the marker without its last space, so the library's parser leaves it inside the
+    field. It is the library's own framing, not part of the answer, for every model alike.
+    """
+    return _MARKER.sub("", str(getattr(prediction, "extracted", "")))
+
+
 def json_field_metric(
     example: dspy.Example, prediction, trace=None, pred_name=None, pred_trace=None
 ):
@@ -46,7 +59,7 @@ def json_field_metric(
             score=0.0, feedback="gold output is not valid JSON; row should be cleaned"
         )
     try:
-        actual = json.loads(prediction.extracted)
+        actual = json.loads(answer_text(prediction))
     except (json.JSONDecodeError, AttributeError):
         return dspy.Prediction(
             score=0.0, feedback="output is not valid JSON; emit a single JSON object only"
@@ -79,7 +92,7 @@ def exact_match_metric(
     example: dspy.Example, prediction, trace=None, pred_name=None, pred_trace=None
 ):
     expected = str(example.expected).strip().casefold()
-    actual = str(getattr(prediction, "extracted", "")).strip().casefold()
+    actual = answer_text(prediction).strip().casefold()
     if actual == expected:
         return dspy.Prediction(score=1.0, feedback="exact match")
     return dspy.Prediction(
