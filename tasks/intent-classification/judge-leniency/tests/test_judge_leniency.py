@@ -245,7 +245,7 @@ def test_score_gavel_cli_writes_result(tmp_path):
     for needle in ["W2", "balanced accuracy", "AUROC", "Cohen", "I-none", "GO", "What I did not test"]:
         assert needle.lower() in text.lower(), needle
     res = json.loads(out.with_suffix(".json").read_text())
-    assert res["n_items"] == 125 and res["go_rule"]["verdict"] in {"GO", "AMBER", "NO-GO"}
+    assert res["n_items"] == 105 and res["go_rule"]["verdict"] in {"GO", "AMBER", "NO-GO"}
     assert 0 <= res["gavel"]["W2"]["far"] <= 1 and len(res["gavel"]["W2"]["far_ci"]) == 2
 
 

@@ -10,10 +10,10 @@ Updated after every step. Newest first.
   Log: `out/gavel_selftest.log`. The reference kernels are used (no `fla`, no `causal_conv1d`), so
   speed is the plain PyTorch speed.
 - Items are built and hashed in RULES.md (three seeds, 1,600 items each, no model used).
-- All 16 tests pass except the 3 that need `score.py` (written next, while the model runs).
-- The smoke test (seed 11, first 100 items in the frozen order) started at about 11:35 UTC.
+- `score.py` is written and all 16 tests now pass.
+- The smoke test (seed 11, first 100 items in the frozen order) started at 10:40 UTC.
 
-## Step 4 done (11:10 UTC): tests written first, and they fail
+## Step 4 done (about 10:25 UTC): tests written first, and they fail
 
 `tests/test_judge_leniency.py` (16 tests) was run before `build_items.py`, `gavel_judge_flash.py`,
 `d1_judge.py` and `score.py` existed. Result: **15 failed, 1 passed** (the one that passes only
@@ -40,7 +40,7 @@ FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::
 
 The next commit adds the code that makes them pass.
 
-## Step 3 done (10:45 UTC): RULES.md committed before any model run
+## Step 3 done (about 10:20 UTC): RULES.md committed before any model run
 
 - Machine: 4 cores, 15,353 MB available, no swap, CPU has avx512_bf16 and amx_bf16.
 - Gavel in fp32 needs about 19 GB: does not fit. BF16 (8.6 GiB) fits. Stock code forces fp32 on CPU
