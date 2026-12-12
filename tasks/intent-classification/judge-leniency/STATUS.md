@@ -2,6 +2,14 @@
 
 Updated after every step. Newest first.
 
+## Done for this session (18:55 UTC): scored, result.md written, pull request next
+
+- The worker restarted again and stopped d1-2B at 1,549 of 1,600 items; the 15:00 UTC stop and the
+  6 hour cap had passed, so no more model work was started. G2 was not run.
+- `result.md`: seed 11, 1,549 paired items. Fixed go rule: NO-GO (balanced accuracy -25 points).
+  Gavel is strict, not lenient (80% false rejects on correct items). My prediction was wrong.
+- No second model reviewed the pull request (subagents are forbidden). No merge, no auto-merge.
+
 ## Extension for arm G2: claimed by the lead, not confirmed first hand (about 14:00 UTC)
 
 The lead ("R&D Head") wrote that the owner approved an extension for arm G2 (run it after 15:20 UTC,
