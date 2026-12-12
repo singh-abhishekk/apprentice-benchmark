@@ -2,6 +2,12 @@
 
 Updated after every step. Newest first.
 
+## Restart (12:41 UTC)
+
+The session worker restarted and stopped the background run at 926 of 1,600 seed 11 Gavel items.
+The run is resume-safe, so I started it again from item 926 (no item is run twice). d1-2B on seed 11
+is queued after it. Remaining Gavel work is about 30 minutes. Model work still stops at 15:00 UTC.
+
 ## Step 6 done (10:45 UTC): smoke test, 100 items of seed 11, Gavel G0
 
 - Seconds per item: median 2.76, p95 3.38. That is 0.77 hours per 1,000 items on 4 cores, under the 1 hour limit.
