@@ -133,6 +133,10 @@ def main() -> None:
         default=30,
         help="Evaluate() error budget before the whole run is cancelled (default 30, well above dspy's default of a few).",
     )
+    parser.add_argument("--gepa-seed", type=int, default=0, help="GEPA's own seed (the split seed is --seed)")
+    parser.add_argument("--limit", type=int, default=None, help="smoke test: score only the first N held-out rows and skip GEPA")
+    parser.add_argument("--cost-cap", type=float, default=None, help="stop before GEPA, or before the final scoring, once known spend in US dollars passes this")
+    parser.add_argument("--out", default=None, help="write scores, per-row results, models, versions and known cost to this JSON file")
     args = parser.parse_args()
 
     lm_kwargs: dict[str, str] = {}
@@ -141,12 +145,23 @@ def main() -> None:
     if args.api_key:
         lm_kwargs["api_key"] = args.api_key
 
-    dspy.configure(lm=dspy.LM(args.model, **lm_kwargs))
+    student = dspy.LM(args.model, **lm_kwargs)
+    reflection = dspy.LM(args.reflection_model, **lm_kwargs)
+    dspy.configure(lm=student)
+
+    def spent() -> float:
+        # Known cost only: a call whose price the library does not know adds nothing.
+        return sum(h["cost"] for lm in (student, reflection) for h in lm.history if h.get("cost"))
+
+    def rows(result) -> list[float]:
+        return [float(getattr(score, "score", score) or 0.0) for _, _, score in result.results]
 
     examples = load_dataset(args.data, args.input_col, args.output_col)
     random.Random(args.seed).shuffle(examples)
     split = int(len(examples) * 0.7)
     trainset, devset = examples[:split], examples[split:]
+    if args.limit:
+        devset = devset[: args.limit]
     print(f"dataset: {len(examples)} rows -> train {len(trainset)}, held-out {len(devset)}")
 
     metric = exact_match_metric if args.metric == "exact" else json_field_metric
@@ -161,19 +176,41 @@ def main() -> None:
 
     baseline_score = evaluate(program)
     print(f"\nbaseline score: {baseline_score}")
+    report = {"data": args.data, "metric": args.metric, "model": args.model, "reflection_model": args.reflection_model,
+              "split_seed": args.seed, "gepa_seed": args.gepa_seed, "train_rows": len(trainset), "held_out_rows": len(devset),
+              "dspy": dspy.__version__, "baseline": float(baseline_score.score), "baseline_rows": rows(baseline_score),
+              "baseline_cost_usd": round(spent(), 4), "optimized": None, "stopped": None}
+
+    def finish(stopped: str | None) -> None:
+        report.update(stopped=stopped, cost_usd=round(spent(), 4), student_calls=len(student.history),
+                      reflection_calls=len(reflection.history))
+        if args.out:
+            with open(args.out, "w", encoding="utf-8") as handle:
+                json.dump(report, handle, indent=1)
+        print(f"known cost: ${report['cost_usd']} ({report['student_calls']} student calls, {report['reflection_calls']} reflection calls)")
+
+    if args.limit:
+        return finish("smoke: baseline only")
+    if args.cost_cap is not None and spent() > args.cost_cap:
+        return finish("cost cap reached after the baseline")
 
     optimizer = dspy.GEPA(
         metric=metric,
         auto="light",
-        reflection_lm=dspy.LM(args.reflection_model, **lm_kwargs),
+        reflection_lm=reflection,
+        seed=args.gepa_seed,
     )
     optimized = optimizer.compile(program, trainset=trainset)
 
+    optimized.save("optimized_program.json")
+    if args.cost_cap is not None and spent() > args.cost_cap:
+        return finish("cost cap reached after GEPA; the optimized prompt is saved and not scored")
     optimized_score = evaluate(optimized)
+    report.update(optimized=float(optimized_score.score), optimized_rows=rows(optimized_score))
+    finish(None)
     print(f"\nbaseline:  {baseline_score}")
     print(f"optimized: {optimized_score}")
 
-    optimized.save("optimized_program.json")
     print("saved optimized program -> optimized_program.json")
 
 
