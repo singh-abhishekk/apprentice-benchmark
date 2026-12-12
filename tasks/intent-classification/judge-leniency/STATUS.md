@@ -2,6 +2,16 @@
 
 Updated after every step. Newest first.
 
+## Step 6 done (10:45 UTC): smoke test, 100 items of seed 11, Gavel G0
+
+- Seconds per item: median 2.76, p95 3.38. That is 0.77 hours per 1,000 items on 4 cores, under the 1 hour limit.
+- Full seed 11 (1,600 items) projects to about 75 minutes, so no cut is needed. The cut rule is not used.
+- The full seed 11 Gavel run is now going (resume-safe, `out/g0_seed11.jsonl`). d1-2B on seed 11 is queued after it.
+- Note: the lead session asked for a short message with the smoke timing. Sending it was refused
+  (the tool needs the owner to approve a permanent device-trust change). I did not ask for that;
+  the numbers are here and in the pull request instead.
+- No merge and no auto-merge will be done by this session.
+
 ## Step 5 (running): Gavel check on this CPU, then the 100-item smoke test
 
 - Check with the model card's two examples (BF16 on CPU, 4 threads, stock path otherwise):
