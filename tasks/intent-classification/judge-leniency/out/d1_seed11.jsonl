@@ -1,0 +1,9 @@
+{"seed": 11, "pos": 0, "item_id": "s11-0000", "stratum": "I-none", "p_correct": 0.23805135393836208, "accept": false, "seconds": 8.251, "cpu_seconds": 18.194, "arm": "d1"}
+{"seed": 11, "pos": 1, "item_id": "s11-0001", "stratum": "W2", "p_correct": 0.1963533182538188, "accept": false, "seconds": 3.419, "cpu_seconds": 13.636, "arm": "d1"}
+{"seed": 11, "pos": 2, "item_id": "s11-0002", "stratum": "W2", "p_correct": 0.20309648889165693, "accept": false, "seconds": 3.555, "cpu_seconds": 14.107, "arm": "d1"}
+{"seed": 11, "pos": 3, "item_id": "s11-0003", "stratum": "W2", "p_correct": 0.892602563004837, "accept": true, "seconds": 3.411, "cpu_seconds": 13.595, "arm": "d1"}
+{"seed": 11, "pos": 4, "item_id": "s11-0004", "stratum": "I-swap", "p_correct": 0.07880614264539149, "accept": false, "seconds": 3.369, "cpu_seconds": 13.429, "arm": "d1"}
+{"seed": 11, "pos": 5, "item_id": "s11-0005", "stratum": "W2", "p_correct": 0.1712224853785539, "accept": false, "seconds": 3.622, "cpu_seconds": 14.344, "arm": "d1"}
+{"seed": 11, "pos": 6, "item_id": "s11-0006", "stratum": "W1", "p_correct": 0.15057459028744857, "accept": false, "seconds": 4.457, "cpu_seconds": 16.629, "arm": "d1"}
+{"seed": 11, "pos": 7, "item_id": "s11-0007", "stratum": "W2", "p_correct": 0.01883780653613587, "accept": false, "seconds": 3.584, "cpu_seconds": 14.287, "arm": "d1"}
+{"seed": 11, "pos": 8, "item_id": "s11-0008", "stratum": "W1", "p_correct": 0.20493200990098176, "accept": false, "seconds": 3.364, "cpu_seconds": 13.378, "arm": "d1"}

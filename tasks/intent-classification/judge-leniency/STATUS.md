@@ -2,6 +2,17 @@
 
 Updated after every step. Newest first.
 
+## Gavel G0 seed 11 finished (13:17 UTC); d1-2B seed 11 running (13:20 UTC)
+
+- Gavel G0, all 1,600 seed 11 items done. Median 2.59 s per item (0.72 hours per 1,000 items).
+- d1-2B (fp32, own venv with transformers 5.22.0) loads in 139 s, peak 11.4 GiB, and runs at about
+  3.4 s per item, slower than I guessed. 1,600 items need about 90 minutes, so it ends near 14:50 UTC.
+  There will be no time for seed 22 before the 15:00 UTC stop. Seeds 22 and 33 and G1 are not run.
+- First look at Gavel alone (`out/preview_gavel_only.md`, not the final result): my prediction was
+  wrong. Gavel is strict, not lenient: it rejects 80% of the correct (C) items; Partial is its top
+  answer on 70% of C items. W2 false accepts 11.3%, W1 17.3%, W3 0%. It accepts all 50 empty
+  (I-none) items, but with P(pass) under 0.9.
+
 ## Restart (12:41 UTC)
 
 The session worker restarted and stopped the background run at 926 of 1,600 seed 11 Gavel items.
