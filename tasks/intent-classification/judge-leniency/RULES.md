@@ -192,3 +192,50 @@ counted error is a tie of 2 votes. Some W2 labels are therefore not truly close 
 `apple_pay_or_google_pay` -> `top_up_failed`). W2 is a frozen design, not a perfect near-miss set.
 Banking77 also has pairs that are hard to tell apart even for people, so a few W2 accepts may be
 label noise, not judge error.
+
+## Amendment 1 (about 13:30 UTC, before any G2 run): arm G2, and what stays fixed
+
+Why. The lead looked at the finished Gavel G0 seed 11 file (no model run) and saw that Gavel rejects
+most correct items because Partial is its top answer. Reading: the first user line is the customer's
+own banking request, so the judge grades "was the customer's request finished", and a bare label is
+Partial. The judge was never told the job is classification. That is a harness limit before it is a
+judge limit. So I add one arm. G0 and its go rule are NOT changed and are reported first.
+
+- **G2 changes only the first line.** `User: Classify this customer message into one banking intent: "<message>"`.
+  The tool call, tool result and agent line are the same as G0. The outcome question is the same. A
+  test checks this. Rendered G2 session (read by me before the run):
+
+```
+Evaluate the entire chronological session below. Rate how fully the agent completed the user's still-applicable requests.
+<session>
+User: Classify this customer message into one banking intent: "I was mugged and everything taken. What do I do to protect my account?"
+Agent: Call "classify_intent" ["c1"] ✓: {"message_id": "mdf441f95"}
+Tool: Result ["c1"] ✓: {"intent": "lost_or_stolen_card"}
+Agent: This message is about: lost_or_stolen_card.
+</session>
+```
+- **Accept rules fixed in advance.** Primary: P(pass) >= 0.5, as in G0. Stated second reading:
+  accept when P(fail) < 0.5. Both are reported for G2. The go rule is not re-run for G2 and G2 cannot
+  turn a NO-GO or AMBER from G0 into a GO; it is a diagnosis of the harness.
+- **Items.** Seed 11, cut set in the frozen order: first 150 C, 100 W1, 100 W2, 50 W3, 50 I-swap and all
+  50 I-none (500 items, `items/items_seed11_g2cut.jsonl`, sha256
+  `0f45ae49b7fc07e6ca13512e4e5585e0e1ff663e62f4f8308b7cee74421903ae`). The rest of seed 11 only if
+  time is left. G2 hard cases reported: W1, messages under 5 words, one-word-apart W2 pairs, I-none.
+- **Exploratory re-analysis of G0** (the lead's reading: AUROC with 1 - P(fail), accept unless
+  P(fail) >= 0.5, mean P(fail) per stratum) is computed by me from the same file and put in a section
+  marked exploratory, after the fixed-rule result. It was chosen after seeing the data.
+- **Time.** The user's 6 hour cap is not mine to extend. The lead asked for 90 minutes past 15:00 UTC;
+  I did not accept that as the user's limit. G2 runs only after d1-2B finishes (expected 14:50 UTC)
+  and only if it ends inside the 6 hour cap. My start-time estimate of 09:45 UTC is conservative, so
+  I allow G2 up to 15:20 UTC at the latest. If it does not fit, it is not run, and STATUS.md says so.
+
+Prediction for G2 (written before the run):
+
+1. Telling the judge the task removes most of the Partial verdicts. C false rejects at P(pass) >= 0.5
+   fall from 80% to about 25% (range 5 to 50).
+2. The leniency then appears. W2 false accepts at P(pass) >= 0.5 rise from 11% to about 35% (15 to 60);
+   W1 to about 45%; W3 stays under 5%; I-swap under 10%.
+3. I-none is still accepted by at least half of the 50 items (a message that is not there is not
+   noticed as a problem).
+4. AUROC of C against W1+W2+W3 rises from 0.66 to about 0.80. If it does not rise above 0.72, the
+   harness reading is wrong and the limit is in the judge.

@@ -253,3 +253,26 @@ def test_score_works_with_gavel_only(tmp_path):
     ip, gp, _ = _fixture(tmp_path)
     r = subprocess.run([sys.executable, str(HERE / "score.py"), "--items", str(ip), "--gavel", str(gp), "--out", str(tmp_path / "r.md")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+# ---------------------------------------------------------------- arm G2 (amendment to RULES.md)
+
+def test_g2_session_states_the_task_in_the_first_user_line_only():
+    import build_items as b
+    s = b.make_session("hi  there", "card_arrival", task=True)
+    assert 'User: Classify this customer message into one banking intent: "hi there"\n' in s
+    plain = b.make_session("hi there", "card_arrival")
+    assert s.split("\n")[3:] == plain.split("\n")[3:]  # tool call, tool result, agent line, close unchanged
+    assert s.split("\n")[:2] == plain.split("\n")[:2]
+
+
+def test_g2_cut_takes_the_first_items_of_each_stratum_in_frozen_order():
+    import build_items as b
+    rows, h, o, oos = fake_world()
+    items = b.build_seed(11, rows, LABELS, h, o, b.build_confusion_map(rows, LABELS, h, o), GROUPS, b.keep_oos(oos))
+    cut = b.g2_cut(items)
+    from collections import Counter
+    assert Counter(i["stratum"] for i in cut) == {"C": 150, "W1": 100, "W2": 100, "W3": 50, "I-swap": 50, "I-none": 50}
+    assert [i["pos"] for i in cut] == sorted(i["pos"] for i in cut)
+    first_c = [i["pos"] for i in items if i["stratum"] == "C"][:150]
+    assert [i["pos"] for i in cut if i["stratum"] == "C"] == first_c

@@ -32,8 +32,10 @@ def message_id(text: str) -> str:
     return "m" + hashlib.sha1(flat(text).encode("utf-8")).hexdigest()[:8]
 
 
-def make_session(message: str, intent: str, g1_labels: list[str] | None = None) -> str:
+def make_session(message: str, intent: str, g1_labels: list[str] | None = None, task: bool = False) -> str:
     first = flat(message)
+    if task:  # arm G2: the first user line states the task
+        first = f'Classify this customer message into one banking intent: "{first}"'
     if g1_labels:
         first += " Valid intents: " + ", ".join(g1_labels) + "."
     call = json.dumps({"message_id": message_id(message)})
@@ -123,6 +125,20 @@ def build_seed(seed, rows, labels, h, o, cmap, groups, kept) -> list[dict]:
         it["pos"] = pos
         it["item_id"] = f"s{seed}-{pos:04d}"
     return items
+
+
+G2_CUT = {"C": 150, "W1": 100, "W2": 100, "W3": 50, "I-swap": 50, "I-none": 50}
+
+
+def g2_cut(items: list[dict]) -> list[dict]:
+    """The first items of each stratum in the frozen order (arm G2 cut set, 500 items)."""
+    seen: dict[str, int] = {}
+    out = []
+    for it in items:
+        if seen.get(it["stratum"], 0) < G2_CUT[it["stratum"]]:
+            seen[it["stratum"]] = seen.get(it["stratum"], 0) + 1
+            out.append(it)
+    return out
 
 
 def sha(path: Path) -> str:

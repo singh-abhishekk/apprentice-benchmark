@@ -34,7 +34,7 @@ def judge_item(decider, state: str) -> dict:
     return {"p_fail": p["0"], "p_partial": p["1"], "p_pass": p["2"], "accept": p["2"] >= 0.5}
 
 
-def run(items, out: Path, decider, g1_labels=None, limit=None) -> None:
+def run(items, out: Path, decider, g1_labels=None, limit=None, task=False) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if out.exists():
@@ -44,10 +44,10 @@ def run(items, out: Path, decider, g1_labels=None, limit=None) -> None:
             if (it["seed"], it["pos"]) in done:
                 continue
             t0, c0 = time.perf_counter(), time.process_time()
-            r = judge_item(decider, make_session(it["text"], it["proposed"], g1_labels))
+            r = judge_item(decider, make_session(it["text"], it["proposed"], g1_labels, task))
             r.update(seed=it["seed"], pos=it["pos"], item_id=it.get("item_id"), stratum=it.get("stratum"),
                      seconds=round(time.perf_counter() - t0, 3), cpu_seconds=round(time.process_time() - c0, 3),
-                     arm="G1" if g1_labels else "G0")
+                     arm="G2" if task else "G1" if g1_labels else "G0")
             f.write(json.dumps(r) + "\n")
             f.flush()
 
@@ -94,6 +94,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--g1", type=Path, help="labels.json: adds the valid intents to the first user line")
+    ap.add_argument("--g2", action="store_true", help="arm G2: the first user line states the task")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--threads", type=int, default=4)
     a = ap.parse_args()
@@ -104,7 +105,7 @@ def main() -> None:
         print(json.dumps(selftest(judge), indent=1))
         return
     items = [json.loads(l) for l in a.items.read_text().splitlines() if l.strip()]
-    run(items, a.out, judge, json.loads(a.g1.read_text()) if a.g1 else None, a.limit)
+    run(items, a.out, judge, json.loads(a.g1.read_text()) if a.g1 else None, a.limit, a.g2)
     print("done", flush=True)
 
 
