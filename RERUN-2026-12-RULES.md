@@ -53,3 +53,18 @@ score it (`answer_text` in `gepa_optimize.py`). Nothing else changes. The old ro
 model that never wrote the marker scores the same.
 
 The smoke files of both models from before this change are kept in `rerun-results/` with the suffix `_before_amendment`.
+
+## Projection (12 Dec 2026, from the smokes, before the full run)
+
+| Task | Known cost of one call, gpt-6-luna | claude-haiku-5-5 |
+|---|---|---|
+| json-extraction | 0.00008 dollars | 0.00012 dollars |
+| contract-clause-extraction (the longest inputs) | 0.0002 dollars | 0.0004 dollars |
+
+GEPA light makes 6 candidates and 10 trials. The library's own budget formula gives 940 metric calls for 140 training
+rows and 660 for 70. With the held-out scoring twice, one contract run costs about 0.45 dollars on claude-haiku-5-5 and
+0.22 on gpt-6-luna. All 24 runs (4 tasks, 2 models, 3 seeds): about 5 dollars, and under 10 if reasoning tokens double
+it. Each run gets `--cost-cap 0.80`, so the 24 runs cannot pass 19.20 dollars. The full run starts.
+
+The driver is `rerun_driver.sh`. Each run works in its own folder under `rerun-results/` so that two runs never write
+the same `optimized_program.json`.

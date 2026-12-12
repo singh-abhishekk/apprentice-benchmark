@@ -1,0 +1,25 @@
+{
+ "data": "golden.csv",
+ "metric": "json",
+ "model": "openai/gpt-6-luna",
+ "reflection_model": "openai/gpt-6-luna",
+ "split_seed": 42,
+ "gepa_seed": 0,
+ "train_rows": 140,
+ "held_out_rows": 5,
+ "dspy": "3.2.1",
+ "baseline": 32.0,
+ "baseline_rows": [
+  0.4000000000000001,
+  0.4000000000000001,
+  0.20000000000000004,
+  0.20000000000000004,
+  0.4000000000000001
+ ],
+ "baseline_cost_usd": 0.001,
+ "optimized": null,
+ "stopped": "smoke: baseline only",
+ "cost_usd": 0.001,
+ "student_calls": 5,
+ "reflection_calls": 0
+}
