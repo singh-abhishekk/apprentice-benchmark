@@ -2,6 +2,17 @@
 
 Updated after every step. Newest first.
 
+## Step 5 (running): Gavel check on this CPU, then the 100-item smoke test
+
+- Check with the model card's two examples (BF16 on CPU, 4 threads, stock path otherwise):
+  card example P(pass) = **0.8806** (card says about 0.88); contradicted example P(fail) = **0.9429**
+  (card says about 0.94). Peak memory 7.76 GiB of 15.3 GiB. The BF16 CPU load works; no stop needed.
+  Log: `out/gavel_selftest.log`. The reference kernels are used (no `fla`, no `causal_conv1d`), so
+  speed is the plain PyTorch speed.
+- Items are built and hashed in RULES.md (three seeds, 1,600 items each, no model used).
+- All 16 tests pass except the 3 that need `score.py` (written next, while the model runs).
+- The smoke test (seed 11, first 100 items in the frozen order) started at about 11:35 UTC.
+
 ## Step 4 done (11:10 UTC): tests written first, and they fail
 
 `tests/test_judge_leniency.py` (16 tests) was run before `build_items.py`, `gavel_judge_flash.py`,
