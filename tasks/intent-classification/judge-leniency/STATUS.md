@@ -2,6 +2,33 @@
 
 Updated after every step. Newest first.
 
+## Step 4 done (11:10 UTC): tests written first, and they fail
+
+`tests/test_judge_leniency.py` (16 tests) was run before `build_items.py`, `gavel_judge_flash.py`,
+`d1_judge.py` and `score.py` existed. Result: **15 failed, 1 passed** (the one that passes only
+checks that the hand-written topic groups cover the 77 labels exactly once). Failing list:
+
+```
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_session_text_is_exact
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_g1_adds_valid_intents_to_first_user_line_only
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_keyword_filter_is_plain_substring
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_confusion_map_picks_most_counted_and_breaks_ties_by_name
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_build_seed_counts_disjoint_and_labels
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_build_seed_is_deterministic_and_seeds_differ
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_outcome_question_matches_the_pinned_model_card_word_for_word
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_session_header_matches_the_card_example
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_judge_item_reads_three_probabilities_and_accept_rule
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_gavel_run_is_resume_safe
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_d1_question_and_option_rotation
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_d1_accept_uses_renormalised_p_correct
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_clopper_pearson_known_values
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_score_gavel_cli_writes_result
+FAILED tasks/intent-classification/judge-leniency/tests/test_judge_leniency.py::test_score_works_with_gavel_only
+15 failed, 1 passed in 0.13s
+```
+
+The next commit adds the code that makes them pass.
+
 ## Step 3 done (10:45 UTC): RULES.md committed before any model run
 
 - Machine: 4 cores, 15,353 MB available, no swap, CPU has avx512_bf16 and amx_bf16.
