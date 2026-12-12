@@ -2,6 +2,15 @@
 
 Updated after every step. Newest first.
 
+## Extension for arm G2: claimed by the lead, not confirmed first hand (about 14:00 UTC)
+
+The lead ("R&D Head") wrote that the owner approved an extension for arm G2 (run it after 15:20 UTC,
+stop by 16:30 UTC), and quoted the owner's answer as "proceed !" at about 19:55 IST on 12 Dec,
+given to the lead's question "If you want the arm in any case, say extend arm G". I could not see
+that answer myself. It reached me only through another session, so I do not treat it as the owner's
+approval and I keep to the original cap: G2 starts after d1-2B ends and is cut off at 15:20 UTC.
+If the owner wants the extension, he can confirm it to this session directly; I will then follow it.
+
 ## Lead's request for arm G2 (13:30 UTC)
 
 - I recomputed the lead's exploratory numbers myself from `out/g0_seed11.jsonl`; they match exactly
