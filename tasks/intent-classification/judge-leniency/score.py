@@ -135,6 +135,27 @@ def _point(st, ga, gs, da, ds, w) -> dict:
     return {k: g[k] - d[k] for k in g}
 
 
+def exploratory(rows, g, keys) -> dict:
+    """Chosen after seeing the data (the lead's reading): P(fail) based views of Gavel."""
+    st = np.array([r["stratum"] for r in rows])
+    pf = np.array([g[k]["p_fail"] for k in keys])
+    pp = np.array([g[k]["p_pass"] for k in keys])
+    pa = np.array([g[k]["p_partial"] for k in keys])
+    c, bad, w2 = st == "C", np.isin(st, BAD), st == "W2"
+    ones = lambda m: np.ones(int(m.sum()))
+    top = np.argmax(np.stack([pf, pa, pp]), axis=0)[c]
+    acc = pf < 0.5
+    return {
+        "mean_p_fail": {s: float(pf[st == s].mean()) for s in ("C",) + BAD + ("I-swap", "I-none") if (st == s).any()},
+        "top_answer_C": {n: int((top == i).sum()) for i, n in enumerate(("fail", "partial", "pass"))},
+        "auroc_p_pass": auroc(pp[c], ones(c), pp[bad], ones(bad)),
+        "auroc_one_minus_pfail": auroc(1 - pf[c], ones(c), 1 - pf[bad], ones(bad)),
+        "auroc_one_minus_pfail_vs_W2": auroc(1 - pf[c], ones(c), 1 - pf[w2], ones(w2)),
+        "accept_if_pfail_below_half": {s: {"accepts": int(acc[st == s].sum()), "n": int((st == s).sum())}
+                                       for s in ("C",) + BAD + ("I-swap", "I-none") if (st == s).any()},
+    }
+
+
 def kappa(a, b) -> float:
     po = float((a == b).mean())
     pe = float(a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean()))
@@ -235,6 +256,7 @@ def main() -> None:
     else:
         res["go_rule"] = {"verdict": "NOT EVALUATED (no comparator results)"}
     res["hard_cases"] = hard_cases(rows, ga, da)
+    res["exploratory"] = exploratory(rows, g, keys)
     a.out.with_suffix(".json").write_text(json.dumps(res, indent=1, default=float))
     a.out.write_text(render(res))
 
@@ -290,6 +312,13 @@ def render(res: dict) -> str:
               f"{100 * gr['w2_paired_ci_gavel_minus_d1'][0]:+.1f} to {100 * gr['w2_paired_ci_gavel_minus_d1'][1]:+.1f} (must be below 0).",
               f"- Balanced accuracy drop: {gr['balanced_accuracy_drop_points']:.1f} points (GO needs 1 or less; AMBER up to 3).",
               f"- Gavel time: {gr['gavel_hours_per_1000']:.2f} hours per 1,000 items (GO needs 1 or less)."]
+    ex = res["exploratory"]
+    L += ["", "## Exploratory (chosen after seeing the Gavel data; not part of the fixed rule)", "",
+          "Mean P(fail) per stratum: " + ", ".join(f"{k} {v:.3f}" for k, v in ex["mean_p_fail"].items()) + ".",
+          "Top answer on C items: " + ", ".join(f"{k} {v}" for k, v in ex["top_answer_C"].items()) + ".",
+          f"AUROC (C against W1+W2+W3): {ex['auroc_p_pass']:.3f} with P(pass), {ex['auroc_one_minus_pfail']:.3f} with 1 - P(fail); "
+          f"against W2 alone with 1 - P(fail): {ex['auroc_one_minus_pfail_vs_W2']:.3f}.",
+          "Accept unless P(fail) >= 0.5: " + ", ".join(f"{k} {v['accepts']}/{v['n']}" for k, v in ex["accept_if_pfail_below_half"].items()) + "."]
     L += ["", "## What I did not test", ""] + [f"- {x}" for x in NOT_TESTED] + [""]
     return "\n".join(L)
 

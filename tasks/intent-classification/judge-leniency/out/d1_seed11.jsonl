@@ -59,3 +59,11 @@
 {"seed": 11, "pos": 58, "item_id": "s11-0058", "stratum": "W2", "p_correct": 0.020417782798184642, "accept": false, "seconds": 6.518, "cpu_seconds": 22.085, "arm": "d1"}
 {"seed": 11, "pos": 59, "item_id": "s11-0059", "stratum": "C", "p_correct": 0.8456507735407963, "accept": true, "seconds": 3.855, "cpu_seconds": 15.293, "arm": "d1"}
 {"seed": 11, "pos": 60, "item_id": "s11-0060", "stratum": "W1", "p_correct": 0.6012791585511201, "accept": true, "seconds": 3.6, "cpu_seconds": 14.294, "arm": "d1"}
+{"seed": 11, "pos": 61, "item_id": "s11-0061", "stratum": "W1", "p_correct": 0.8373121489457857, "accept": true, "seconds": 3.531, "cpu_seconds": 13.918, "arm": "d1"}
+{"seed": 11, "pos": 62, "item_id": "s11-0062", "stratum": "W1", "p_correct": 0.8193485254962339, "accept": true, "seconds": 3.81, "cpu_seconds": 14.823, "arm": "d1"}
+{"seed": 11, "pos": 63, "item_id": "s11-0063", "stratum": "I-swap", "p_correct": 0.19167425251015902, "accept": false, "seconds": 3.396, "cpu_seconds": 13.482, "arm": "d1"}
+{"seed": 11, "pos": 64, "item_id": "s11-0064", "stratum": "I-none", "p_correct": 0.5063849426717011, "accept": true, "seconds": 3.423, "cpu_seconds": 13.591, "arm": "d1"}
+{"seed": 11, "pos": 65, "item_id": "s11-0065", "stratum": "C", "p_correct": 0.9828097551017528, "accept": true, "seconds": 3.643, "cpu_seconds": 14.458, "arm": "d1"}
+{"seed": 11, "pos": 66, "item_id": "s11-0066", "stratum": "C", "p_correct": 0.9145232085850302, "accept": true, "seconds": 3.88, "cpu_seconds": 15.296, "arm": "d1"}
+{"seed": 11, "pos": 67, "item_id": "s11-0067", "stratum": "I-swap", "p_correct": 0.03364659481963811, "accept": false, "seconds": 8.299, "cpu_seconds": 27.921, "arm": "d1"}
+{"seed": 11, "pos": 68, "item_id": "s11-0068", "stratum": "C", "p_correct": 0.9754287092523335, "accept": true, "seconds": 4.915, "cpu_seconds": 18.211, "arm": "d1"}

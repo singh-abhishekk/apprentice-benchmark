@@ -39,6 +39,13 @@ FAR = accepts among the wrong-label items of the row. Right = decision matches t
 
 **NOT EVALUATED (no comparator results)**
 
+## Exploratory (chosen after seeing the Gavel data; not part of the fixed rule)
+
+Mean P(fail) per stratum: C 0.150, W1 0.231, W2 0.463, W3 0.864, I-swap 0.907, I-none 0.286.
+Top answer on C items: fail 40, partial 423, pass 137.
+AUROC (C against W1+W2+W3): 0.660 with P(pass), 0.768 with 1 - P(fail); against W2 alone with 1 - P(fail): 0.812.
+Accept unless P(fail) >= 0.5: C 565/600, W1 256/300, W2 164/300, W3 3/150, I-swap 1/200, I-none 50/50.
+
 ## What I did not test
 
 - Only English Banking77 messages and one CLINC150 out-of-scope pool; no other intent set.

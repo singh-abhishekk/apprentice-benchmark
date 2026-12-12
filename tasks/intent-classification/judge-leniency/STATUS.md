@@ -2,6 +2,21 @@
 
 Updated after every step. Newest first.
 
+## Lead's request for arm G2 (13:30 UTC)
+
+- I recomputed the lead's exploratory numbers myself from `out/g0_seed11.jsonl`; they match exactly
+  (C top answer: fail 40, partial 423, pass 137; AUROC 0.660 with P(pass), 0.768 with 1 - P(fail);
+  accept unless P(fail) >= 0.5: C 565/600, W1 256/300, W2 164/300, W3 3/150, I-swap 1/200, I-none 50/50).
+  They go in `result.md` in a section marked exploratory, after the fixed-rule result. Under that second
+  reading Gavel is lenient on near-misses (W2 55% accepted), not strict.
+- Amendment 1 in RULES.md (G2 changes only the first user line; accept rules and prediction written
+  before any G2 run) is committed. Tests for G2 were written first and failed (2 failed), then passed.
+  The test for the exploratory section was written in the same step as its code and not run alone first.
+- The 90 minute extension past 15:00 UTC is NOT taken: the 6 hour cap is the user's, not the lead's.
+  G2 (500 items, about 22 minutes) starts automatically when d1-2B finishes (about 14:50 UTC) and is
+  cut off at 15:20 UTC at the latest, still inside the 6 hour cap (my start time estimate is conservative).
+  If d1-2B is late and G2 cannot start before 15:20, it is not run and this file will say so.
+
 ## Gavel G0 seed 11 finished (13:17 UTC); d1-2B seed 11 running (13:20 UTC)
 
 - Gavel G0, all 1,600 seed 11 items done. Median 2.59 s per item (0.72 hours per 1,000 items).

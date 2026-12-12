@@ -276,3 +276,17 @@ def test_g2_cut_takes_the_first_items_of_each_stratum_in_frozen_order():
     assert [i["pos"] for i in cut] == sorted(i["pos"] for i in cut)
     first_c = [i["pos"] for i in items if i["stratum"] == "C"][:150]
     assert [i["pos"] for i in cut if i["stratum"] == "C"] == first_c
+
+
+def test_exploratory_section_in_score_output(tmp_path):
+    ip, gp, dp = _fixture(tmp_path)
+    out = tmp_path / "r.md"
+    r = subprocess.run([sys.executable, str(HERE / "score.py"), "--items", str(ip), "--gavel", str(gp), "--d1", str(dp), "--out", str(out), "--resamples", "50"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    text = out.read_text()
+    assert "Exploratory" in text and text.index("Exploratory") > text.index("Go rule")
+    res = json.loads(out.with_suffix(".json").read_text())
+    ex = res["exploratory"]
+    assert set(ex["mean_p_fail"]) >= {"C", "W1", "W2", "W3", "I-swap", "I-none"}
+    assert sum(ex["top_answer_C"].values()) == 40
+    assert 0 <= ex["auroc_one_minus_pfail"] <= 1 and ex["accept_if_pfail_below_half"]["C"]["n"] == 40
